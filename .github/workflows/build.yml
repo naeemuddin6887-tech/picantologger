@@ -13,7 +13,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: "8.7"
+      - name: Restore signing key
+        env:
+          KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Add the SIGNING_KEY secret first"; exit 1; }
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/key.p12"
       - run: gradle assembleDebug
+        env:
+          KEYSTORE: ${{ runner.temp }}/key.p12
       - uses: actions/upload-artifact@v4
         with:
           name: PicantoLogger-apk
